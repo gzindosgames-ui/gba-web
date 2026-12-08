@@ -1,0 +1,43 @@
+name: Build SkyEmu Web
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GBA Web
+        uses: actions/checkout@v4
+
+      - name: Checkout SkyEmu (pinned upstream revision)
+        uses: actions/checkout@v4
+        with:
+          repository: skylersaleh/SkyEmu
+          ref: e339dc73ef72f2a941c2d75b288ef90c47ecbcbf
+          path: skyemu
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.7
+          actions-cache-folder: emsdk-cache
+
+      - name: Build SkyEmu for the browser
+        working-directory: skyemu
+        run: |
+          mkdir build
+          cd build
+          emcmake cmake .. -DPLATFORM=Web
+          cmake --build . --parallel 2
+
+      - name: Upload browser build for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: skyemu-web-build
+          path: skyemu/build/bin/
+          if-no-files-found: error
+          retention-days: 7
