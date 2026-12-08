@@ -52,13 +52,18 @@
       </section>
 
       <section class="load-panel" aria-labelledby="load-title">
-        <div>
-          <h2 id="load-title">Sua biblioteca</h2>
-          <p>Escolha um arquivo de jogo GBA que você tenha direito de usar.</p>
+        <div class="library-heading">
+          <div>
+            <h2 id="load-title">Sua biblioteca</h2>
+            <p>Adicione jogos GBA que você tenha direito de usar.</p>
+          </div>
+          <label class="file-button" for="rom-file">Adicionar jogo</label>
+          <input id="rom-file" type="file" accept=".gba,application/octet-stream" hidden>
         </div>
-        <label class="file-button" for="rom-file">Abrir jogo</label>
-        <input id="rom-file" type="file" accept=".gba,application/octet-stream" hidden>
-        <p class="notice">O GBA Web não inclui jogos. Seu arquivo é processado localmente e não é enviado a um servidor.</p>
+        <ul class="library-list" id="library-list" aria-label="Jogos adicionados">
+          <li class="library-empty" id="library-empty">Sua biblioteca está vazia. Adicione um arquivo .gba para começar.</li>
+        </ul>
+        <p class="notice">O GBA Web não inclui jogos. Os arquivos são processados localmente e não são enviados a um servidor. A biblioteca é temporária e será limpa ao fechar ou atualizar esta página.</p>
       </section>
 
       <footer class="footer">
