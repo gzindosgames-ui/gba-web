@@ -7,6 +7,10 @@ const screenFrame = document.querySelector("#screen-frame");
 const fullscreenButton = document.querySelector("#fullscreen-button");
 const libraryList = document.querySelector("#library-list");
 const libraryCount = document.querySelector("#library-count");
+const librarySearch = document.querySelector("#library-search");
+const clearLibraryButton = document.querySelector("#clear-library");
+const controlsHint = document.querySelector(".controls-hint");
+const showControlsHint = document.querySelector("#show-controls-hint");
 
 const libraryFiles = [];
 let activeFile = null;
@@ -46,6 +50,11 @@ function renderLibrary() {
   libraryList.replaceChildren();
   libraryCount.textContent = `${libraryFiles.length} ${libraryFiles.length === 1 ? "jogo" : "jogos"}`;
 
+  const searchTerm = librarySearch.value.trim().toLocaleLowerCase("pt-BR");
+  const visibleGames = libraryFiles.filter((entry) =>
+    entry.file.name.replace(/\.gba$/i, "").toLocaleLowerCase("pt-BR").includes(searchTerm)
+  );
+
   if (libraryFiles.length === 0) {
     const emptyMessage = document.createElement("li");
     emptyMessage.className = "library-empty";
@@ -54,45 +63,138 @@ function renderLibrary() {
     return;
   }
 
-  for (const file of libraryFiles) {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    const name = document.createElement("span");
+  if (visibleGames.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.className = "library-empty";
+    emptyMessage.textContent = "Nenhum jogo encontrado com esse nome.";
+    libraryList.append(emptyMessage);
+    return;
+  }
 
-    button.type = "button";
-    button.className = "library-game-button";
-    button.setAttribute("aria-current", file === activeFile ? "true" : "false");
-    button.addEventListener("click", () => {
+  for (const entry of visibleGames) {
+    const item = document.createElement("li");
+    item.className = "library-card";
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "library-open";
+    openButton.setAttribute("aria-current", entry.file === activeFile ? "true" : "false");
+    openButton.addEventListener("click", () => {
       showView("play");
-      openRom(file);
+      openRom(entry.file);
     });
 
+    const cover = document.createElement("span");
+    cover.className = "library-cover";
+    if (entry.coverUrl) {
+      const image = document.createElement("img");
+      image.src = entry.coverUrl;
+      image.alt = "";
+      cover.append(image);
+      cover.classList.add("has-cover");
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.className = "cover-placeholder";
+      placeholder.textContent = "GBA";
+      cover.append(placeholder);
+    }
+
+    const details = document.createElement("span");
+    details.className = "library-game-details";
+    const name = document.createElement("span");
     name.className = "library-game-name";
-    name.textContent = file.name.replace(/\.gba$/i, "");
-    button.append(name);
-    item.append(button);
+    name.textContent = entry.file.name.replace(/\.gba$/i, "");
+    const state = document.createElement("span");
+    state.className = "library-game-state";
+    state.textContent = entry.file === activeFile ? "EM EXECUÇÃO" : "JOGO GBA";
+    details.append(name, state);
+    openButton.append(cover, details);
+
+    const actions = document.createElement("div");
+    actions.className = "library-card-actions";
+
+    const coverInput = document.createElement("input");
+    coverInput.type = "file";
+    coverInput.accept = "image/*";
+    coverInput.hidden = true;
+    coverInput.setAttribute("aria-label", "Escolher capa para " + name.textContent);
+    coverInput.addEventListener("change", () => {
+      const imageFile = coverInput.files && coverInput.files[0];
+      if (!imageFile || !imageFile.type.startsWith("image/")) return;
+      if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+      entry.coverUrl = URL.createObjectURL(imageFile);
+      renderLibrary();
+    });
+
+    const coverButton = document.createElement("button");
+    coverButton.type = "button";
+    coverButton.className = "small-action";
+    coverButton.textContent = entry.coverUrl ? "Trocar capa" : "Adicionar capa";
+    coverButton.addEventListener("click", () => coverInput.click());
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "small-action remove-action";
+    removeButton.textContent = "Remover";
+    removeButton.addEventListener("click", () => removeFromLibrary(entry));
+
+    actions.append(coverButton, removeButton, coverInput);
+    item.append(openButton, actions);
     libraryList.append(item);
   }
 }
 
+function removeFromLibrary(entry) {
+  const index = libraryFiles.indexOf(entry);
+  if (index === -1) return;
+  if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+  libraryFiles.splice(index, 1);
+  renderLibrary();
+}
+
+function clearLibrary() {
+  for (const entry of libraryFiles) {
+    if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+  }
+  libraryFiles.length = 0;
+  activeFile = null;
+  renderLibrary();
+}
+
 function addToLibrary(file) {
-  const existingFile = libraryFiles.find((item) =>
-    item.name === file.name &&
-    item.size === file.size &&
-    item.lastModified === file.lastModified
+  const existingEntry = libraryFiles.find((entry) =>
+    entry.file.name === file.name &&
+    entry.file.size === file.size &&
+    entry.file.lastModified === file.lastModified
   );
 
-  if (existingFile) {
+  if (existingEntry) {
     showView("play");
-    openRom(existingFile);
+    openRom(existingEntry.file);
     return;
   }
 
-  libraryFiles.push(file);
+  libraryFiles.push({ file, coverUrl: null });
   renderLibrary();
   showView("play");
   openRom(file);
 }
+
+librarySearch.addEventListener("input", renderLibrary);
+clearLibraryButton.addEventListener("click", () => {
+  if (libraryFiles.length === 0) return;
+  if (window.confirm("Remover todos os jogos e capas desta sessão?")) clearLibrary();
+});
+
+const savedHintsPreference = localStorage.getItem("gba-web-show-controls-hint");
+if (savedHintsPreference !== null) showControlsHint.checked = savedHintsPreference === "true";
+
+function updateControlsHint() {
+  controlsHint.hidden = !showControlsHint.checked;
+  localStorage.setItem("gba-web-show-controls-hint", String(showControlsHint.checked));
+}
+showControlsHint.addEventListener("change", updateControlsHint);
+updateControlsHint();
 
 function focusEmulator() {
   try {
