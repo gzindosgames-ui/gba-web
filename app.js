@@ -209,3 +209,12 @@ romInput.addEventListener("change", () => {
 });
 
 renderLibrary();
+
+
+// Registra o service worker para instalação e uso offline.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => console.warn("Não foi possível registrar o service worker:", error));
+  });
+}
