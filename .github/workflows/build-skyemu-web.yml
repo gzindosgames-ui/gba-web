@@ -1,6 +1,14 @@
 name: Build and Deploy GBA Web
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'styles.css'
+      - '.github/workflows/build-skyemu-web.yml'
   workflow_dispatch:
 
 permissions:
