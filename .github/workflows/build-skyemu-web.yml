@@ -52,7 +52,7 @@ jobs:
       - name: Assemble GBA Web site
         run: |
           mkdir -p dist/engine
-          cp index.html styles.css app.js dist/
+          cp index.html styles.css app.js manifest.json service-worker.js dist/\n          mkdir -p dist/icons\n          cp icons/gba-web.svg dist/icons/
           cp skyemu/build/bin/* dist/engine/
           mv dist/engine/SkyEmu.html dist/engine/index.html
           cp skyemu/LICENSE dist/engine/LICENSE-SKYEMU.txt
