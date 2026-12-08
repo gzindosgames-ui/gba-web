@@ -244,17 +244,21 @@ h1 span { color: #d7f36a; }
 }
 
 .load-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  display: block;
   width: min(100%, 650px);
   margin: 22px auto 0;
   padding: 22px;
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
   background: rgba(255,255,255,.035);
+}
+
+.library-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
 }
 
 .load-panel h2 {
@@ -287,7 +291,59 @@ h1 span { color: #d7f36a; }
 
 .file-button:hover { background: #e3ff83; transform: translateY(-1px); }
 .file-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.notice { flex-basis: 100%; }
+
+.library-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-game-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  background: rgba(255,255,255,.045);
+  color: #f4f5f7;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.library-game-button:hover,
+.library-game-button[aria-current="true"] {
+  border-color: rgba(215,243,106,.55);
+  background: rgba(215,243,106,.09);
+}
+
+.library-game-button:focus-visible {
+  outline: 3px solid #d7f36a;
+  outline-offset: 2px;
+}
+
+.library-game-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-empty {
+  padding: 15px;
+  border: 1px dashed rgba(255,255,255,.14);
+  border-radius: 10px;
+  color: #8f99ac;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notice { margin-top: 16px !important; }
 
 .footer {
   display: flex;
