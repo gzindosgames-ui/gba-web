@@ -1,0 +1,20 @@
+{
+  "name": "GBA Web",
+  "short_name": "GBA Web",
+  "description": "Um emulador de Game Boy Advance leve e gratuito para navegador.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "icons": [
+    {
+      "src": "./icons/gba-web.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
