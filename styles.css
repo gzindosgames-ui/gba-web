@@ -716,3 +716,31 @@ h1 span { color: #d7f36a; }
   .settings-toggle { align-items: center; }
   .danger-button { max-width: 112px; white-space: normal; }
 }
+
+
+/* Ação de capa sempre visível nos cartões da biblioteca */
+.library-card-actions {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px 10px;
+}
+.library-card-actions .small-action:first-child {
+  min-height: 34px;
+  padding: 0 12px;
+  border-color: rgba(215,243,106,.35);
+  background: rgba(215,243,106,.09);
+  color: #d7f36a;
+  font-size: 10px;
+  font-weight: 750;
+}
+.library-card-actions .small-action:first-child:hover {
+  background: rgba(215,243,106,.17);
+}
+@media (max-width: 520px) {
+  .library-card-actions .small-action:first-child {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+}
