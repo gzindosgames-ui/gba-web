@@ -108,6 +108,7 @@ h1 span { color: #d7f36a; }
 }
 
 .screen {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 250px;
@@ -122,6 +123,24 @@ h1 span { color: #d7f36a; }
   background-size: 5px 5px;
   text-align: center;
 }
+
+.screen-content {
+  position: relative;
+  z-index: 1;
+}
+
+.emulator-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+.emulator-frame[hidden] { display: none; }
 
 .screen-logo {
   display: inline-grid;
@@ -164,9 +183,18 @@ h1 span { color: #d7f36a; }
 .status-dot {
   width: 7px;
   height: 7px;
+  flex: 0 0 auto;
   border-radius: 50%;
   background: #d7f36a;
   box-shadow: 0 0 12px rgba(215,243,106,.55);
+}
+
+.controls-hint {
+  margin: 10px 4px 0;
+  color: #8f99ac;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .load-panel {
@@ -233,4 +261,5 @@ h1 span { color: #d7f36a; }
   .screen { min-height: 190px; }
   .load-panel { padding: 17px; }
   .file-button { width: 100%; }
+  .controls-hint { font-size: 9px; }
 }
