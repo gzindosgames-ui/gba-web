@@ -3,8 +3,33 @@ const fileStatus = document.querySelector("#file-status");
 const screenStatus = document.querySelector("#screen-status");
 const emulatorFrame = document.querySelector("#emulator-frame");
 const screenContent = document.querySelector(".screen-content");
+const screenFrame = document.querySelector("#screen-frame");
+const fullscreenButton = document.querySelector("#fullscreen-button");
 
 let engineLoadPromise = null;
+
+function updateFullscreenButton() {
+  const isFullscreen = document.fullscreenElement === screenFrame;
+  fullscreenButton.textContent = isFullscreen ? "⤢" : "⛶";
+  fullscreenButton.setAttribute("aria-label", isFullscreen ? "Sair da tela cheia" : "Ativar tela cheia");
+  fullscreenButton.title = isFullscreen ? "Sair da tela cheia" : "Tela cheia";
+}
+
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement === screenFrame) {
+      await document.exitFullscreen();
+    } else if (screenFrame.requestFullscreen) {
+      await screenFrame.requestFullscreen();
+    } else {
+      fileStatus.textContent = "Tela cheia não é compatível com este navegador.";
+    }
+  } catch {
+    fileStatus.textContent = "Não foi possível ativar a tela cheia.";
+  }
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenButton);
 
 function loadEnginePage() {
   if (engineLoadPromise) return engineLoadPromise;
