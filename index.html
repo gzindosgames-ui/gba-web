@@ -16,64 +16,128 @@
   <body>
     <main class="app">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="GBA Web início">
+        <a class="brand" href="./" aria-label="GBA Web início" data-open-view="play">
           <span class="brand-mark">GBA</span>
           <span>GBA Web</span>
         </a>
-        <span class="version">PRÉ-ALPHA</span>
+        <span class="version">PRE-ALPHA</span>
       </header>
 
-      <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">SEU PORTÁTIL, NO NAVEGADOR</p>
-        <h1 id="page-title">Uma experiência GBA.<br><span>Simples e direta.</span></h1>
-        <p class="intro">Abra um jogo seu e jogue direto no navegador. O arquivo fica no seu dispositivo.</p>
-      </section>
+      <section class="app-view active" id="view-play" aria-labelledby="page-title">
+        <div class="hero">
+          <p class="eyebrow">SEU PORTÁTIL, NO NAVEGADOR</p>
+          <h1 id="page-title">Pronto para <span>jogar?</span></h1>
+          <p class="intro">Abra um jogo da sua biblioteca ou carregue um arquivo .gba do seu dispositivo.</p>
+        </div>
 
-      <section class="player" aria-label="Área do emulador">
-        <div class="screen-frame" id="screen-frame">
-          <div class="screen" id="screen">
-            <div class="screen-content">
-              <div class="screen-logo" aria-hidden="true">GBA</div>
-              <p class="screen-title">GBA WEB</p>
-              <p class="screen-status" id="screen-status">AGUARDANDO JOGO</p>
+        <section class="player" aria-label="Área do emulador">
+          <div class="screen-frame" id="screen-frame">
+            <div class="screen" id="screen">
+              <div class="screen-content">
+                <div class="screen-logo" aria-hidden="true">GBA</div>
+                <p class="screen-title">GBA WEB</p>
+                <p class="screen-status" id="screen-status">AGUARDANDO JOGO</p>
+              </div>
+              <iframe
+                id="emulator-frame"
+                class="emulator-frame"
+                title="Emulador GBA Web"
+                allow="autoplay; fullscreen"
+                allowfullscreen
+                hidden
+              ></iframe>
             </div>
-            <iframe
-              id="emulator-frame"
-              class="emulator-frame"
-              title="Emulador GBA Web"
-              allow="autoplay; fullscreen"
-              allowfullscreen
-              hidden
-            ></iframe>
+            <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Ativar tela cheia" title="Tela cheia">⛶</button>
           </div>
-          <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Ativar tela cheia" title="Tela cheia">⛶</button>
+          <div class="player-footer">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="file-status" role="status">Nenhum jogo aberto</span>
+          </div>
+          <p class="controls-hint">WASD: mover · J: A · K: B · U/I: L/R · Enter: Start</p>
+        </section>
+
+        <div class="play-actions">
+          <label class="file-button" for="rom-file">＋ Adicionar jogo</label>
+          <button class="secondary-button" type="button" data-open-view="library">Ver biblioteca</button>
         </div>
-        <div class="player-footer">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="file-status" role="status">Nenhum jogo aberto</span>
-        </div>
-        <p class="controls-hint">Teclado: WASD para mover · J = A · K = B · U/I = L/R · Enter = Start</p>
       </section>
 
-      <section class="load-panel" aria-labelledby="load-title">
-        <div class="library-heading">
-          <div>
-            <h2 id="load-title">Sua biblioteca</h2>
-            <p>Adicione jogos GBA que você tenha direito de usar.</p>
-          </div>
-          <label class="file-button" for="rom-file">Adicionar jogo</label>
-          <input id="rom-file" type="file" accept=".gba,application/octet-stream" hidden>
+      <section class="app-view" id="view-library" aria-labelledby="library-title" hidden>
+        <div class="view-heading">
+          <p class="eyebrow">SEUS JOGOS</p>
+          <h1 id="library-title">Biblioteca</h1>
+          <p class="intro">Seus arquivos ficam no dispositivo. Selecione um jogo para começar.</p>
+        </div>
+        <div class="library-toolbar">
+          <span class="library-count" id="library-count">0 jogos</span>
+          <label class="file-button" for="rom-file">＋ Adicionar jogo</label>
         </div>
         <ul class="library-list" id="library-list" aria-label="Jogos adicionados">
-          <li class="library-empty" id="library-empty">Sua biblioteca está vazia. Adicione um arquivo .gba para começar.</li>
+          <li class="library-empty">Sua biblioteca está vazia. Adicione um arquivo .gba para começar.</li>
         </ul>
-        <p class="notice">O GBA Web não inclui jogos. Os arquivos são processados localmente e não são enviados a um servidor. A biblioteca é temporária e será limpa ao fechar ou atualizar esta página.</p>
+        <p class="notice">O GBA Web fornece o emulador, não os jogos. Os arquivos são processados localmente e não são enviados a um servidor. A biblioteca é temporária e será limpa ao fechar ou atualizar o aplicativo.</p>
       </section>
 
-      <footer class="footer">
-        <span>Feito para ser leve.</span>
-        <span>GBA Web · Projeto em desenvolvimento</span>
-      </footer>
+      <section class="app-view" id="view-settings" aria-labelledby="settings-title" hidden>
+        <div class="view-heading">
+          <p class="eyebrow">PREFERÊNCIAS</p>
+          <h1 id="settings-title">Configurações</h1>
+          <p class="intro">Informações e detalhes do funcionamento do GBA Web.</p>
+        </div>
+        <div class="settings-list">
+          <article class="settings-item">
+            <div>
+              <h2>Uso offline</h2>
+              <p>Depois do primeiro carregamento, o aplicativo pode abrir sem internet.</p>
+            </div>
+            <span class="settings-value">PWA</span>
+          </article>
+          <article class="settings-item">
+            <div>
+              <h2>Privacidade</h2>
+              <p>Os jogos escolhidos são processados no próprio dispositivo e não são enviados para servidores.</p>
+            </div>
+            <span class="settings-value">Local</span>
+          </article>
+          <article class="settings-item">
+            <div>
+              <h2>Biblioteca</h2>
+              <p>Os jogos adicionados ficam disponíveis enquanto esta sessão estiver aberta. Fechar ou atualizar o app limpa a lista.</p>
+            </div>
+            <span class="settings-value">Temporária</span>
+          </article>
+          <article class="settings-item">
+            <div>
+              <h2>Controles</h2>
+              <p>WASD para mover · J para A · K para B · U/I para L/R · Enter para Start.</p>
+            </div>
+          </article>
+          <article class="settings-item">
+            <div>
+              <h2>Sobre</h2>
+              <p>GBA Web · Projeto independente em desenvolvimento.</p>
+            </div>
+            <span class="settings-value">Pré-alpha</span>
+          </article>
+        </div>
+      </section>
+
+      <input id="rom-file" type="file" accept=".gba,application/octet-stream" hidden>
+
+      <nav class="bottom-nav" aria-label="Navegação principal">
+        <button class="nav-button active" type="button" data-view="play" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▶</span>
+          <span>Jogar</span>
+        </button>
+        <button class="nav-button" type="button" data-view="library">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Biblioteca</span>
+        </button>
+        <button class="nav-button" type="button" data-view="settings">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span>Configurações</span>
+        </button>
+      </nav>
     </main>
   </body>
 </html>
