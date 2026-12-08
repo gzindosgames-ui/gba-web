@@ -5,8 +5,57 @@ const emulatorFrame = document.querySelector("#emulator-frame");
 const screenContent = document.querySelector(".screen-content");
 const screenFrame = document.querySelector("#screen-frame");
 const fullscreenButton = document.querySelector("#fullscreen-button");
+const libraryList = document.querySelector("#library-list");
 
+const libraryFiles = [];
+let activeFile = null;
 let engineLoadPromise = null;
+
+function renderLibrary() {
+  libraryList.replaceChildren();
+
+  if (libraryFiles.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.className = "library-empty";
+    emptyMessage.textContent = "Sua biblioteca está vazia. Adicione um arquivo .gba para começar.";
+    libraryList.append(emptyMessage);
+    return;
+  }
+
+  for (const file of libraryFiles) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    const name = document.createElement("span");
+
+    button.type = "button";
+    button.className = "library-game-button";
+    button.setAttribute("aria-current", file === activeFile ? "true" : "false");
+    button.addEventListener("click", () => openRom(file));
+
+    name.className = "library-game-name";
+    name.textContent = file.name;
+    button.append(name);
+    item.append(button);
+    libraryList.append(item);
+  }
+}
+
+function addToLibrary(file) {
+  const existingFile = libraryFiles.find((item) =>
+    item.name === file.name &&
+    item.size === file.size &&
+    item.lastModified === file.lastModified
+  );
+
+  if (existingFile) {
+    openRom(existingFile);
+    return;
+  }
+
+  libraryFiles.push(file);
+  renderLibrary();
+  openRom(file);
+}
 
 function focusEmulator() {
   try {
@@ -108,6 +157,8 @@ async function waitForEngineModule() {
 }
 
 async function openRom(file) {
+  activeFile = file;
+  renderLibrary();
   fileStatus.textContent = "Iniciando o emulador...";
   screenStatus.textContent = "CARREGANDO EMULADOR";
 
@@ -132,7 +183,8 @@ async function openRom(file) {
     });
 
     focusEmulator();
-    fileStatus.textContent = "Arquivo enviado ao emulador: " + file.name;
+    fileStatus.textContent = "Jogo aberto: " + file.name;
+    screenStatus.textContent = "JOGO CARREGADO";
   } catch (error) {
     emulatorFrame.hidden = true;
     screenContent.hidden = false;
@@ -144,10 +196,7 @@ async function openRom(file) {
 romInput.addEventListener("change", () => {
   const file = romInput.files && romInput.files[0];
 
-  if (!file) {
-    fileStatus.textContent = "Nenhum jogo aberto";
-    return;
-  }
+  if (!file) return;
 
   if (!file.name.toLowerCase().endsWith(".gba")) {
     fileStatus.textContent = "Escolha um arquivo com extensão .gba";
@@ -155,6 +204,8 @@ romInput.addEventListener("change", () => {
     return;
   }
 
-  openRom(file);
+  addToLibrary(file);
   romInput.value = "";
 });
+
+renderLibrary();
