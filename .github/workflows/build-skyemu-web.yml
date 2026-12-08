@@ -8,6 +8,9 @@ on:
       - 'index.html'
       - 'app.js'
       - 'styles.css'
+      - 'manifest.json'
+      - 'service-worker.js'
+      - 'icons/**'
       - '.github/workflows/build-skyemu-web.yml'
   workflow_dispatch:
 
