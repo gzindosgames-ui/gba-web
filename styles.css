@@ -366,3 +366,199 @@ h1 span { color: #d7f36a; }
   .file-button { width: 100%; }
   .controls-hint { font-size: 9px; }
 }
+
+
+/* Navegação e telas da versão 1.0 */
+[hidden] { display: none !important; }
+
+.app { padding-bottom: 104px; }
+
+.app-view { display: none; }
+.app-view.active { display: block; }
+
+.hero { padding-top: 48px; }
+.hero h1 { font-size: clamp(34px, 7vw, 54px); }
+
+.view-heading {
+  padding: 48px 0 22px;
+  text-align: center;
+}
+.view-heading h1 {
+  margin: 12px 0;
+  font-size: clamp(34px, 7vw, 48px);
+  letter-spacing: -.06em;
+}
+.view-heading .intro { max-width: 460px; }
+
+.play-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: min(100%, 650px);
+  margin: 18px auto 0;
+}
+
+.play-actions .file-button,
+.library-toolbar .file-button {
+  min-height: 44px;
+}
+
+.secondary-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  background: rgba(255,255,255,.045);
+  color: #f4f5f7;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.secondary-button:hover { border-color: rgba(215,243,106,.5); }
+
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(100%, 760px);
+  margin: 8px auto 18px;
+}
+.library-count {
+  color: #aab2c3;
+  font-size: 12px;
+}
+
+.library-list {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.library-list > li:not(.library-empty) {
+  min-width: 0;
+}
+.library-game-button {
+  min-height: 76px;
+  padding: 12px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.library-game-button::before {
+  content: "GBA";
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(215,243,106,.25);
+  border-radius: 8px;
+  background: linear-gradient(145deg, #29313b, #171d24);
+  color: #d7f36a;
+  font-size: 12px;
+  font-weight: 900;
+}
+.library-empty { grid-column: 1 / -1; }
+.notice {
+  width: min(100%, 760px);
+  margin: 22px auto 0 !important;
+}
+
+.settings-list {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 650px);
+  margin: 10px auto 0;
+}
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+}
+.settings-item h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.settings-item p {
+  margin: 0;
+  color: #aab2c3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.settings-value {
+  flex: 0 0 auto;
+  color: #d7f36a;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255,255,255,.1);
+  background: rgba(16,19,27,.94);
+  backdrop-filter: blur(18px);
+}
+.nav-button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 180px;
+  min-height: 54px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #8f99ac;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+.nav-button.active {
+  border-color: rgba(215,243,106,.16);
+  background: rgba(215,243,106,.08);
+  color: #d7f36a;
+}
+.nav-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 3px solid #d7f36a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .app { width: min(100% - 24px, 920px); padding-bottom: 100px; }
+  .hero { padding-top: 36px; }
+  .view-heading { padding-top: 36px; }
+  .play-actions { flex-direction: column; }
+  .play-actions .file-button,
+  .play-actions .secondary-button { width: 100%; }
+  .library-toolbar .file-button { width: auto; }
+  .library-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .library-game-button { min-height: 68px; padding: 8px; gap: 8px; font-size: 10px; }
+  .library-game-button::before { flex-basis: 38px; width: 38px; height: 42px; font-size: 10px; }
+  .settings-item { padding: 14px; }
+  .settings-value { font-size: 9px; }
+  .bottom-nav { gap: 4px; padding-right: 8px; padding-left: 8px; }
+}
