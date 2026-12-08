@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <meta name="description" content="Um emulador de Game Boy Advance leve e gratuito para navegador.">
+    <title>GBA Web</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="GBA Web início">
+          <span class="brand-mark">GBA</span>
+          <span>GBA Web</span>
+        </a>
+        <span class="version">PRÉ-ALPHA</span>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">SEU PORTÁTIL, NO NAVEGADOR</p>
+        <h1 id="page-title">Uma experiência GBA.<br><span>Simples e direta.</span></h1>
+        <p class="intro">Carregue seu jogo e, quando o núcleo de emulação estiver integrado, jogue direto por aqui.</p>
+      </section>
+
+      <section class="player" aria-label="Área do emulador">
+        <div class="screen-frame">
+          <div class="screen" id="screen">
+            <div class="screen-content">
+              <div class="screen-logo" aria-hidden="true">GBA</div>
+              <p class="screen-title">GBA WEB</p>
+              <p class="screen-status" id="screen-status">AGUARDANDO JOGO</p>
+            </div>
+          </div>
+        </div>
+        <div class="player-footer">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="file-status" role="status">Nenhum arquivo selecionado</span>
+        </div>
+      </section>
+
+      <section class="load-panel" aria-labelledby="load-title">
+        <div>
+          <h2 id="load-title">Sua biblioteca</h2>
+          <p>Selecione um arquivo de jogo que você tenha direito de usar.</p>
+        </div>
+        <label class="file-button" for="rom-file">Selecionar arquivo</label>
+        <input id="rom-file" type="file" accept=".gba,.zip,application/zip" hidden>
+        <p class="notice">Prévia da interface: a emulação ainda não está conectada. Seus arquivos não são enviados a nenhum servidor por esta página.</p>
+      </section>
+
+      <footer class="footer">
+        <span>Feito para ser leve.</span>
+        <span>GBA Web · Projeto em desenvolvimento</span>
+      </footer>
+    </main>
+  </body>
+</html>
