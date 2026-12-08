@@ -72,10 +72,12 @@
           <span class="library-count" id="library-count">0 jogos</span>
           <label class="file-button" for="rom-file">＋ Adicionar jogo</label>
         </div>
+        <label class="library-search-label" for="library-search">BUSCAR NA BIBLIOTECA</label>
+        <input class="library-search" id="library-search" type="search" placeholder="Digite o nome de um jogo..." autocomplete="off">
         <ul class="library-list" id="library-list" aria-label="Jogos adicionados">
           <li class="library-empty">Sua biblioteca está vazia. Adicione um arquivo .gba para começar.</li>
         </ul>
-        <p class="notice">O GBA Web fornece o emulador, não os jogos. Os arquivos são processados localmente e não são enviados a um servidor. A biblioteca é temporária e será limpa ao fechar ou atualizar o aplicativo.</p>
+        <p class="notice">O GBA Web fornece o emulador, não os jogos. Os arquivos e as capas são processados localmente e não são enviados a um servidor. Nesta versão, a biblioteca é temporária e será limpa ao fechar ou atualizar o aplicativo.</p>
       </section>
 
       <section class="app-view" id="view-settings" aria-labelledby="settings-title" hidden>
@@ -85,6 +87,16 @@
           <p class="intro">Informações e detalhes do funcionamento do GBA Web.</p>
         </div>
         <div class="settings-list">
+          <article class="settings-item settings-toggle">
+            <div>
+              <h2>Dicas de controle</h2>
+              <p>Exibir os comandos abaixo da tela do emulador.</p>
+            </div>
+            <label class="switch" aria-label="Exibir dicas de controle">
+              <input id="show-controls-hint" type="checkbox" checked>
+              <span class="switch-track"></span>
+            </label>
+          </article>
           <article class="settings-item">
             <div>
               <h2>Uso offline</h2>
@@ -95,22 +107,22 @@
           <article class="settings-item">
             <div>
               <h2>Privacidade</h2>
-              <p>Os jogos escolhidos são processados no próprio dispositivo e não são enviados para servidores.</p>
+              <p>Os jogos e as capas escolhidos são processados no próprio dispositivo e não são enviados para servidores.</p>
             </div>
             <span class="settings-value">Local</span>
-          </article>
-          <article class="settings-item">
-            <div>
-              <h2>Biblioteca</h2>
-              <p>Os jogos adicionados ficam disponíveis enquanto esta sessão estiver aberta. Fechar ou atualizar o app limpa a lista.</p>
-            </div>
-            <span class="settings-value">Temporária</span>
           </article>
           <article class="settings-item">
             <div>
               <h2>Controles</h2>
               <p>WASD para mover · J para A · K para B · U/I para L/R · Enter para Start.</p>
             </div>
+          </article>
+          <article class="settings-item">
+            <div>
+              <h2>Gerenciar biblioteca</h2>
+              <p>Remove todos os jogos e capas adicionados nesta sessão.</p>
+            </div>
+            <button class="danger-button" id="clear-library" type="button">Limpar biblioteca</button>
           </article>
           <article class="settings-item">
             <div>
