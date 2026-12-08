@@ -6,13 +6,45 @@ const screenContent = document.querySelector(".screen-content");
 const screenFrame = document.querySelector("#screen-frame");
 const fullscreenButton = document.querySelector("#fullscreen-button");
 const libraryList = document.querySelector("#library-list");
+const libraryCount = document.querySelector("#library-count");
 
 const libraryFiles = [];
 let activeFile = null;
 let engineLoadPromise = null;
 
+function showView(viewName) {
+  const validViews = ["play", "library", "settings"];
+  if (!validViews.includes(viewName)) return;
+
+  document.querySelectorAll(".app-view").forEach((view) => {
+    const isActive = view.id === `view-${viewName}`;
+    view.classList.toggle("active", isActive);
+    view.hidden = !isActive;
+  });
+
+  document.querySelectorAll(".nav-button").forEach((button) => {
+    const isActive = button.dataset.view === viewName;
+    button.classList.toggle("active", isActive);
+    if (isActive) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.querySelectorAll("[data-view]").forEach((button) => {
+  button.addEventListener("click", () => showView(button.dataset.view));
+});
+document.querySelectorAll("[data-open-view]").forEach((button) => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    showView(button.dataset.openView);
+  });
+});
+
 function renderLibrary() {
   libraryList.replaceChildren();
+  libraryCount.textContent = `${libraryFiles.length} ${libraryFiles.length === 1 ? "jogo" : "jogos"}`;
 
   if (libraryFiles.length === 0) {
     const emptyMessage = document.createElement("li");
@@ -30,10 +62,13 @@ function renderLibrary() {
     button.type = "button";
     button.className = "library-game-button";
     button.setAttribute("aria-current", file === activeFile ? "true" : "false");
-    button.addEventListener("click", () => openRom(file));
+    button.addEventListener("click", () => {
+      showView("play");
+      openRom(file);
+    });
 
     name.className = "library-game-name";
-    name.textContent = file.name;
+    name.textContent = file.name.replace(/\.gba$/i, "");
     button.append(name);
     item.append(button);
     libraryList.append(item);
@@ -48,12 +83,14 @@ function addToLibrary(file) {
   );
 
   if (existingFile) {
+    showView("play");
     openRom(existingFile);
     return;
   }
 
   libraryFiles.push(file);
   renderLibrary();
+  showView("play");
   openRom(file);
 }
 
@@ -82,9 +119,7 @@ function updateFullscreenButton() {
   fullscreenButton.setAttribute("aria-label", isFullscreen ? "Sair da tela cheia" : "Ativar tela cheia");
   fullscreenButton.title = isFullscreen ? "Sair da tela cheia" : "Tela cheia";
 
-  if (isFullscreen) {
-    window.setTimeout(focusEmulator, 80);
-  }
+  if (isFullscreen) window.setTimeout(focusEmulator, 80);
 }
 
 fullscreenButton.addEventListener("click", async () => {
@@ -195,7 +230,6 @@ async function openRom(file) {
 
 romInput.addEventListener("change", () => {
   const file = romInput.files && romInput.files[0];
-
   if (!file) return;
 
   if (!file.name.toLowerCase().endsWith(".gba")) {
@@ -210,8 +244,6 @@ romInput.addEventListener("change", () => {
 
 renderLibrary();
 
-
-// Registra o service worker para instalação e uso offline.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
