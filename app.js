@@ -129,7 +129,9 @@ function renderLibrary() {
     const coverButton = document.createElement("button");
     coverButton.type = "button";
     coverButton.className = "small-action";
-    coverButton.textContent = entry.coverUrl ? "Trocar capa" : "Adicionar capa";
+    coverButton.textContent = entry.coverUrl ? "🖼 Trocar capa" : "＋ Adicionar capa";
+    coverButton.setAttribute("aria-label", (entry.coverUrl ? "Trocar capa de " : "Adicionar capa para ") + name.textContent);
+    coverButton.title = "Escolher uma imagem do dispositivo para a capa deste jogo";
     coverButton.addEventListener("click", () => coverInput.click());
 
     const removeButton = document.createElement("button");
