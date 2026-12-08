@@ -34,10 +34,29 @@ jobs:
           emcmake cmake .. -DPLATFORM=Web
           cmake --build . --parallel 2
 
-      - name: Upload browser build for inspection
+      - name: Assemble GBA Web preview
+        run: |
+          mkdir -p dist/engine
+          cp index.html styles.css app.js dist/
+          cp skyemu/build/bin/* dist/engine/
+          mv dist/engine/SkyEmu.html dist/engine/index.html
+          cp skyemu/LICENSE dist/engine/LICENSE-SKYEMU.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("dist/engine/index.html")
+          text = html.read_text()
+          text = text.replace('href="/', 'href="').replace('content="/', 'content="')
+          html.write_text(text)
+          manifest = Path("dist/engine/site.webmanifest")
+          if manifest.exists():
+              text = manifest.read_text().replace('"src": "/', '"src": "')
+              manifest.write_text(text)
+          PY
+
+      - name: Upload complete GBA Web preview
         uses: actions/upload-artifact@v4
         with:
-          name: skyemu-web-build
-          path: skyemu/build/bin/
+          name: gba-web-preview
+          path: dist/
           if-no-files-found: error
           retention-days: 7
