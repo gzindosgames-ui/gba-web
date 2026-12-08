@@ -8,19 +8,45 @@ const fullscreenButton = document.querySelector("#fullscreen-button");
 
 let engineLoadPromise = null;
 
+function focusEmulator() {
+  try {
+    const engineWindow = emulatorFrame.contentWindow;
+    const canvas = engineWindow && engineWindow.document.getElementById("canvas");
+
+    fullscreenButton.blur();
+
+    if (canvas) {
+      if (!canvas.hasAttribute("tabindex")) canvas.setAttribute("tabindex", "0");
+      canvas.focus({ preventScroll: true });
+    } else {
+      emulatorFrame.focus({ preventScroll: true });
+      if (engineWindow) engineWindow.focus();
+    }
+  } catch {
+    emulatorFrame.focus();
+  }
+}
+
 function updateFullscreenButton() {
   const isFullscreen = document.fullscreenElement === screenFrame;
   fullscreenButton.textContent = isFullscreen ? "⤢" : "⛶";
   fullscreenButton.setAttribute("aria-label", isFullscreen ? "Sair da tela cheia" : "Ativar tela cheia");
   fullscreenButton.title = isFullscreen ? "Sair da tela cheia" : "Tela cheia";
+
+  if (isFullscreen) {
+    window.setTimeout(focusEmulator, 80);
+  }
 }
 
 fullscreenButton.addEventListener("click", async () => {
   try {
+    fullscreenButton.blur();
+
     if (document.fullscreenElement === screenFrame) {
       await document.exitFullscreen();
     } else if (screenFrame.requestFullscreen) {
       await screenFrame.requestFullscreen();
+      window.setTimeout(focusEmulator, 80);
     } else {
       fileStatus.textContent = "Tela cheia não é compatível com este navegador.";
     }
@@ -30,6 +56,12 @@ fullscreenButton.addEventListener("click", async () => {
 });
 
 document.addEventListener("fullscreenchange", updateFullscreenButton);
+
+screenFrame.addEventListener("pointerdown", (event) => {
+  if (event.target !== fullscreenButton && !emulatorFrame.hidden) {
+    window.setTimeout(focusEmulator, 0);
+  }
+});
 
 function loadEnginePage() {
   if (engineLoadPromise) return engineLoadPromise;
@@ -99,9 +131,7 @@ async function openRom(file) {
       clientY: Math.round(engineWindow.innerHeight / 2)
     });
 
-    const canvas = engineWindow.document.getElementById("canvas");
-    if (canvas) canvas.focus();
-
+    focusEmulator();
     fileStatus.textContent = "Arquivo enviado ao emulador: " + file.name;
   } catch (error) {
     emulatorFrame.hidden = true;
