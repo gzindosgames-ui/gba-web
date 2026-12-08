@@ -1,10 +1,14 @@
-name: Build SkyEmu Web
+name: Build and Deploy GBA Web
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   build-web:
@@ -34,7 +38,7 @@ jobs:
           emcmake cmake .. -DPLATFORM=Web
           cmake --build . --parallel 2
 
-      - name: Assemble GBA Web preview
+      - name: Assemble GBA Web site
         run: |
           mkdir -p dist/engine
           cp index.html styles.css app.js dist/
@@ -53,10 +57,29 @@ jobs:
               manifest.write_text(text)
           PY
 
-      - name: Upload complete GBA Web preview
+      - name: Upload complete site for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+      - name: Keep a downloadable build preview
         uses: actions/upload-artifact@v4
         with:
           name: gba-web-preview
           path: dist/
           if-no-files-found: error
           retention-days: 7
+
+  deploy:
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
