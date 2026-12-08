@@ -562,3 +562,157 @@ h1 span { color: #d7f36a; }
   .settings-value { font-size: 9px; }
   .bottom-nav { gap: 4px; padding-right: 8px; padding-left: 8px; }
 }
+
+
+/* Biblioteca: capas, busca e ações */
+.library-search-label {
+  display: block;
+  width: min(100%, 760px);
+  margin: 0 auto 7px;
+  color: #8f99ac;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.library-search {
+  display: block;
+  width: min(100%, 760px);
+  min-height: 44px;
+  margin: 0 auto 18px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(255,255,255,.045);
+  color: #f4f5f7;
+  font: inherit;
+  font-size: 12px;
+}
+.library-search:focus { border-color: rgba(215,243,106,.65); }
+.library-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+}
+.library-open {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #f4f5f7;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.library-open:hover,
+.library-open[aria-current="true"] { background: rgba(215,243,106,.07); }
+.library-open:focus-visible,
+.small-action:focus-visible,
+.danger-button:focus-visible {
+  outline: 2px solid #d7f36a;
+  outline-offset: -2px;
+}
+.library-cover {
+  display: grid;
+  flex: 0 0 58px;
+  place-items: center;
+  width: 58px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid rgba(215,243,106,.2);
+  border-radius: 7px;
+  background: linear-gradient(145deg, #29313b, #171d24);
+}
+.library-cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover-placeholder { color: #d7f36a; font-size: 12px; font-weight: 900; }
+.library-game-details { display: grid; min-width: 0; gap: 6px; }
+.library-game-name {
+  overflow: hidden;
+  color: #f4f5f7;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-game-state {
+  color: #8f99ac;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .1em;
+}
+.library-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+.small-action {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 7px;
+  background: rgba(255,255,255,.04);
+  color: #aab2c3;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+.small-action:hover { border-color: rgba(215,243,106,.4); color: #f4f5f7; }
+.remove-action:hover { border-color: rgba(255,130,130,.45); color: #ffaaaa; }
+
+/* Configurações funcionais */
+.settings-toggle { align-items: center; }
+.switch { position: relative; flex: 0 0 42px; width: 42px; height: 24px; cursor: pointer; }
+.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  transition: background .15s ease;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #aab2c3;
+  transition: transform .15s ease, background .15s ease;
+}
+.switch input:checked + .switch-track { background: rgba(215,243,106,.25); border-color: rgba(215,243,106,.6); }
+.switch input:checked + .switch-track::after { transform: translateX(18px); background: #d7f36a; }
+.switch input:focus-visible + .switch-track { outline: 2px solid #d7f36a; outline-offset: 3px; }
+.danger-button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(255,130,130,.25);
+  border-radius: 8px;
+  background: rgba(255,130,130,.07);
+  color: #ffaaaa;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.danger-button:hover { background: rgba(255,130,130,.13); }
+
+@media (max-width: 520px) {
+  .library-search { margin-bottom: 14px; }
+  .library-cover { flex-basis: 46px; width: 46px; height: 60px; }
+  .library-card-actions { gap: 4px; padding-right: 7px; padding-left: 7px; }
+  .small-action { padding: 0 7px; font-size: 8px; }
+  .settings-item { align-items: flex-start; }
+  .settings-toggle { align-items: center; }
+  .danger-button { max-width: 112px; white-space: normal; }
+}
