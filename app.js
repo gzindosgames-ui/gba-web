@@ -16,6 +16,88 @@ const libraryFiles = [];
 let activeFile = null;
 let engineLoadPromise = null;
 
+function openLibraryDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("Este navegador não oferece armazenamento permanente."));
+      return;
+    }
+
+    const request = indexedDB.open("gba-web-library", 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("games")) {
+        database.createObjectStore("games", { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Não foi possível abrir a biblioteca local."));
+    request.onblocked = () => reject(new Error("A biblioteca está ocupada em outra aba."));
+  });
+}
+
+const databasePromise = openLibraryDatabase();
+
+function databaseAction(mode, action) {
+  return databasePromise.then((database) => new Promise((resolve, reject) => {
+    const transaction = database.transaction("games", mode);
+    action(transaction.objectStore("games"));
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Falha ao salvar a biblioteca."));
+    transaction.onabort = () => reject(transaction.error || new Error("Operação da biblioteca cancelada."));
+  }));
+}
+
+function readSavedGames() {
+  return databasePromise.then((database) => new Promise((resolve, reject) => {
+    const transaction = database.transaction("games", "readonly");
+    const request = transaction.objectStore("games").getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error || new Error("Não foi possível ler a biblioteca."));
+  }));
+}
+
+function saveLibraryEntry(entry) {
+  return databaseAction("readwrite", (store) => {
+    store.put({
+      id: entry.id,
+      name: entry.file.name,
+      file: entry.file,
+      cover: entry.coverBlob || null
+    });
+  });
+}
+
+async function restoreLibrary() {
+  try {
+    const savedGames = await readSavedGames();
+    for (const saved of savedGames) {
+      const file = saved.file instanceof File
+        ? saved.file
+        : new File([saved.file], saved.name, { type: "application/octet-stream" });
+      const entry = {
+        id: saved.id,
+        file,
+        coverBlob: saved.cover || null,
+        coverUrl: saved.cover ? URL.createObjectURL(saved.cover) : null
+      };
+      libraryFiles.push(entry);
+    }
+    renderLibrary();
+  } catch (error) {
+    console.warn("Não foi possível restaurar a biblioteca local:", error);
+    fileStatus.textContent = "Não foi possível carregar a biblioteca salva neste navegador.";
+  }
+}
+
+const libraryReady = restoreLibrary();
+
+function createEntryId() {
+  return window.crypto && typeof window.crypto.randomUUID === "function"
+    ? window.crypto.randomUUID()
+    : `game-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function showView(viewName) {
   const validViews = ["play", "library", "settings"];
   if (!validViews.includes(viewName)) return;
@@ -118,12 +200,19 @@ function renderLibrary() {
     coverInput.accept = "image/*";
     coverInput.hidden = true;
     coverInput.setAttribute("aria-label", "Escolher capa para " + name.textContent);
-    coverInput.addEventListener("change", () => {
+    coverInput.addEventListener("change", async () => {
       const imageFile = coverInput.files && coverInput.files[0];
       if (!imageFile || !imageFile.type.startsWith("image/")) return;
       if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+      entry.coverBlob = imageFile;
       entry.coverUrl = URL.createObjectURL(imageFile);
       renderLibrary();
+      try {
+        await saveLibraryEntry(entry);
+      } catch (error) {
+        fileStatus.textContent = "A capa foi aplicada, mas não pôde ser salva neste dispositivo.";
+        console.warn("Falha ao salvar capa:", error);
+      }
     });
 
     const coverButton = document.createElement("button");
@@ -146,24 +235,35 @@ function renderLibrary() {
   }
 }
 
-function removeFromLibrary(entry) {
+async function removeFromLibrary(entry) {
   const index = libraryFiles.indexOf(entry);
   if (index === -1) return;
-  if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
-  libraryFiles.splice(index, 1);
-  renderLibrary();
-}
-
-function clearLibrary() {
-  for (const entry of libraryFiles) {
+  try {
+    await databaseAction("readwrite", (store) => store.delete(entry.id));
     if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+    libraryFiles.splice(index, 1);
+    renderLibrary();
+  } catch (error) {
+    fileStatus.textContent = "Não foi possível remover este jogo do armazenamento local.";
   }
-  libraryFiles.length = 0;
-  activeFile = null;
-  renderLibrary();
 }
 
-function addToLibrary(file) {
+async function clearLibrary() {
+  try {
+    await databaseAction("readwrite", (store) => store.clear());
+    for (const entry of libraryFiles) {
+      if (entry.coverUrl) URL.revokeObjectURL(entry.coverUrl);
+    }
+    libraryFiles.length = 0;
+    activeFile = null;
+    renderLibrary();
+  } catch (error) {
+    fileStatus.textContent = "Não foi possível limpar a biblioteca salva.";
+  }
+}
+
+async function addToLibrary(file) {
+  await libraryReady;
   const existingEntry = libraryFiles.find((entry) =>
     entry.file.name === file.name &&
     entry.file.size === file.size &&
@@ -176,16 +276,29 @@ function addToLibrary(file) {
     return;
   }
 
-  libraryFiles.push({ file, coverUrl: null });
+  const entry = { id: createEntryId(), file, coverBlob: null, coverUrl: null };
+  libraryFiles.push(entry);
   renderLibrary();
   showView("play");
-  openRom(file);
+
+  let saved = true;
+  try {
+    await saveLibraryEntry(entry);
+  } catch (error) {
+    saved = false;
+    console.warn("Falha ao salvar jogo na biblioteca:", error);
+  }
+
+  await openRom(file);
+  if (!saved) {
+    fileStatus.textContent = "Jogo aberto, mas não foi possível salvá-lo na biblioteca deste dispositivo.";
+  }
 }
 
 librarySearch.addEventListener("input", renderLibrary);
 clearLibraryButton.addEventListener("click", () => {
   if (libraryFiles.length === 0) return;
-  if (window.confirm("Remover todos os jogos e capas desta sessão?")) clearLibrary();
+  if (window.confirm("Remover todos os jogos e capas salvos neste dispositivo?")) clearLibrary();
 });
 
 const savedHintsPreference = localStorage.getItem("gba-web-show-controls-hint");
