@@ -223,15 +223,122 @@ function renderLibrary() {
     coverButton.title = "Escolher uma imagem do dispositivo para a capa deste jogo";
     coverButton.addEventListener("click", () => coverInput.click());
 
+    const saveActions = document.createElement("div");
+    saveActions.className = "library-save-actions";
+
+    const exportSaveButton = document.createElement("button");
+    exportSaveButton.type = "button";
+    exportSaveButton.className = "small-action";
+    exportSaveButton.textContent = "↓ Backup .sav";
+    exportSaveButton.title = "Exportar o save interno deste jogo";
+    exportSaveButton.addEventListener("click", () => exportGameSave(entry));
+
+    const importSaveInput = document.createElement("input");
+    importSaveInput.type = "file";
+    importSaveInput.accept = ".sav,application/octet-stream";
+    importSaveInput.hidden = true;
+    importSaveInput.addEventListener("change", async () => {
+      const saveFile = importSaveInput.files && importSaveInput.files[0];
+      importSaveInput.value = "";
+      if (!saveFile) return;
+      if (!saveFile.name.toLowerCase().endsWith(".sav")) {
+        fileStatus.textContent = "Escolha um arquivo de save .sav.";
+        return;
+      }
+      await importGameSave(entry, saveFile);
+    });
+
+    const importSaveButton = document.createElement("button");
+    importSaveButton.type = "button";
+    importSaveButton.className = "small-action";
+    importSaveButton.textContent = "↑ Restaurar .sav";
+    importSaveButton.title = "Importar um backup .sav para este jogo";
+    importSaveButton.addEventListener("click", () => importSaveInput.click());
+
+    saveActions.append(exportSaveButton, importSaveButton, importSaveInput);
+
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "small-action remove-action";
     removeButton.textContent = "Remover";
     removeButton.addEventListener("click", () => removeFromLibrary(entry));
 
-    actions.append(coverButton, removeButton, coverInput);
+    actions.append(coverButton, saveActions, removeButton, coverInput);
     item.append(openButton, actions);
     libraryList.append(item);
+  }
+}
+
+function getEngineSavePath(entry) {
+  const gameBaseName = entry.file.name.replace(/\\.gba$/i, "");
+  return "/offline/" + gameBaseName + ".sav";
+}
+
+async function getEngineFileSystem() {
+  await loadEnginePage();
+  await waitForEngineModule();
+  const engineWindow = emulatorFrame.contentWindow;
+  if (!engineWindow.FS || typeof engineWindow.FS.readFile !== "function" ||
+      typeof engineWindow.FS.writeFile !== "function" ||
+      typeof engineWindow.FS.syncfs !== "function") {
+    throw new Error("O armazenamento interno do emulador não está disponível nesta versão.");
+  }
+  return engineWindow.FS;
+}
+
+function syncEngineFileSystem(fs) {
+  return new Promise((resolve, reject) => {
+    fs.syncfs(false, (error) => error ? reject(error) : resolve());
+  });
+}
+
+async function exportGameSave(entry) {
+  fileStatus.textContent = "Preparando backup do save...";
+  try {
+    const fs = await getEngineFileSystem();
+    await syncEngineFileSystem(fs);
+    const path = getEngineSavePath(entry);
+    if (!fs.analyzePath(path).exists) {
+      throw new Error("Ainda não existe um save interno para este jogo. Abra o jogo e salve nele primeiro.");
+    }
+    const bytes = fs.readFile(path);
+    const blob = new Blob([bytes], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = entry.file.name.replace(/\\.gba$/i, "") + ".sav";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    fileStatus.textContent = "Backup exportado: " + link.download;
+  } catch (error) {
+    fileStatus.textContent = error.message || "Não foi possível exportar o save.";
+  }
+}
+
+async function importGameSave(entry, saveFile) {
+  const expectedName = entry.file.name.replace(/\\.gba$/i, "") + ".sav";
+  if (saveFile.name.toLowerCase() !== expectedName.toLowerCase()) {
+    const proceed = window.confirm("O nome do arquivo é diferente do jogo selecionado. Deseja importar mesmo assim?");
+    if (!proceed) return;
+  }
+  if (saveFile.size === 0 || saveFile.size > 2 * 1024 * 1024) {
+    fileStatus.textContent = "Esse arquivo .sav está vazio ou tem um tamanho incompatível.";
+    return;
+  }
+  if (!window.confirm("Importar este save vai substituir o save atual deste jogo neste dispositivo. Continuar?")) return;
+
+  fileStatus.textContent = "Importando backup...";
+  try {
+    const fs = await getEngineFileSystem();
+    const bytes = new Uint8Array(await saveFile.arrayBuffer());
+    fs.writeFile(getEngineSavePath(entry), bytes);
+    await syncEngineFileSystem(fs);
+    fileStatus.textContent = "Save restaurado. Recarregando o GBA Web para carregar o progresso...";
+    window.setTimeout(() => window.location.reload(), 700);
+  } catch (error) {
+    fileStatus.textContent = error.message || "Não foi possível restaurar o save.";
   }
 }
 
