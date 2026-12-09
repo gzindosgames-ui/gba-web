@@ -11,6 +11,7 @@ on:
       - 'manifest.json'
       - 'service-worker.js'
       - 'icons/**'
+      - 'google*.html'
       - '.github/workflows/build-skyemu-web.yml'
   workflow_dispatch:
 
@@ -53,6 +54,7 @@ jobs:
         run: |
           mkdir -p dist/engine
           cp index.html styles.css app.js manifest.json service-worker.js dist/
+          cp google*.html dist/
           mkdir -p dist/icons
           cp icons/gba-web.svg dist/icons/
           cp skyemu/build/bin/* dist/engine/
