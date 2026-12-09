@@ -1,4 +1,4 @@
-const CACHE_NAME = "gba-web-v6";
+const CACHE_NAME = "gba-web-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
