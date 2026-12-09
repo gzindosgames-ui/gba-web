@@ -37,6 +37,20 @@ jobs:
           ref: e339dc73ef72f2a941c2d75b288ef90c47ecbcbf
           path: skyemu
 
+      - name: Expose save state functions to GBA Web
+        working-directory: skyemu
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("CMakeLists.txt")
+          source = path.read_text()
+          old = "_se_load_settings,_se_login_cloud"
+          new = "_se_load_settings,_se_capture_state_slot,_se_restore_state_slot,_se_login_cloud"
+          if old not in source:
+              raise SystemExit("Could not find the pinned SkyEmu export list.")
+          path.write_text(source.replace(old, new))
+          PY
+
       - name: Set up Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
