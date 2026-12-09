@@ -257,13 +257,47 @@ function renderLibrary() {
 
     saveActions.append(exportSaveButton, importSaveButton, importSaveInput);
 
+    const stateActions = document.createElement("div");
+    stateActions.className = "library-state-actions";
+
+    const stateSlotLabel = document.createElement("label");
+    stateSlotLabel.textContent = "Slot";
+    stateSlotLabel.className = "state-slot-label";
+
+    const stateSlotSelect = document.createElement("select");
+    stateSlotSelect.className = "state-slot-select";
+    stateSlotSelect.setAttribute("aria-label", "Selecionar slot de save state para " + name.textContent);
+    for (let slot = 0; slot < 4; slot += 1) {
+      const option = document.createElement("option");
+      option.value = String(slot);
+      option.textContent = String(slot + 1);
+      stateSlotSelect.append(option);
+    }
+    stateSlotLabel.append(stateSlotSelect);
+
+    const captureStateButton = document.createElement("button");
+    captureStateButton.type = "button";
+    captureStateButton.className = "small-action state-action";
+    captureStateButton.textContent = "Salvar estado";
+    captureStateButton.title = "Guardar exatamente este momento do jogo no slot selecionado";
+    captureStateButton.addEventListener("click", () => captureGameState(entry, Number(stateSlotSelect.value)));
+
+    const restoreStateButton = document.createElement("button");
+    restoreStateButton.type = "button";
+    restoreStateButton.className = "small-action";
+    restoreStateButton.textContent = "Carregar estado";
+    restoreStateButton.title = "Voltar ao momento guardado no slot selecionado";
+    restoreStateButton.addEventListener("click", () => restoreGameState(entry, Number(stateSlotSelect.value)));
+
+    stateActions.append(stateSlotLabel, captureStateButton, restoreStateButton);
+
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "small-action remove-action";
     removeButton.textContent = "Remover";
     removeButton.addEventListener("click", () => removeFromLibrary(entry));
 
-    actions.append(coverButton, saveActions, removeButton, coverInput);
+    actions.append(coverButton, saveActions, stateActions, removeButton, coverInput);
     item.append(openButton, actions);
     libraryList.append(item);
   }
@@ -339,6 +373,79 @@ async function importGameSave(entry, saveFile) {
     window.setTimeout(() => window.location.reload(), 700);
   } catch (error) {
     fileStatus.textContent = error.message || "Não foi possível restaurar o save.";
+  }
+}
+
+function getEngineStatePath(entry, slot) {
+  const gameBaseName = entry.file.name.replace(/\.gba$/i, "");
+  return "/offline/" + gameBaseName + ".slot" + slot + ".state.png";
+}
+
+function waitForDelay(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function captureGameState(entry, slot) {
+  if (activeFile !== entry.file) {
+    fileStatus.textContent = "Abra este jogo no emulador antes de salvar um estado.";
+    return;
+  }
+
+  fileStatus.textContent = "Salvando estado do jogo...";
+  try {
+    const fs = await getEngineFileSystem();
+    const romPath = "/offline/" + entry.file.name;
+    let romReady = false;
+
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      if (fs.analyzePath(romPath).exists) {
+        romReady = true;
+        break;
+      }
+      await waitForDelay(100);
+    }
+
+    if (!romReady) {
+      throw new Error("O jogo ainda está carregando. Aguarde a tela do jogo aparecer e tente novamente.");
+    }
+
+    await waitForDelay(250);
+    const module = await waitForEngineModule();
+    module.ccall("se_capture_state_slot", null, ["number"], [slot]);
+    await syncEngineFileSystem(fs);
+
+    const statePath = getEngineStatePath(entry, slot);
+    if (!fs.analyzePath(statePath).exists) {
+      throw new Error("O emulador não confirmou a criação do save state.");
+    }
+
+    fileStatus.textContent = "Estado " + (slot + 1) + " salvo para " + entry.file.name + ".";
+  } catch (error) {
+    fileStatus.textContent = error.message || "Não foi possível salvar o estado do jogo.";
+  }
+}
+
+async function restoreGameState(entry, slot) {
+  if (activeFile !== entry.file) {
+    fileStatus.textContent = "Abra este jogo no emulador antes de carregar um estado.";
+    return;
+  }
+
+  fileStatus.textContent = "Verificando save state...";
+  try {
+    const fs = await getEngineFileSystem();
+    await syncEngineFileSystem(fs);
+    const statePath = getEngineStatePath(entry, slot);
+
+    if (!fs.analyzePath(statePath).exists) {
+      throw new Error("O slot " + (slot + 1) + " ainda está vazio.");
+    }
+
+    const module = await waitForEngineModule();
+    module.ccall("se_restore_state_slot", null, ["number"], [slot]);
+    fileStatus.textContent = "Estado " + (slot + 1) + " carregado.";
+  } catch (error) {
+    fileStatus.textContent = error.message || "Não foi possível carregar esse estado.";
   }
 }
 
