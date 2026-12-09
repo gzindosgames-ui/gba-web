@@ -262,6 +262,117 @@ async function clearLibrary() {
   }
 }
 
+
+async function extractGbaFromZip(zipFile) {
+  const bytes = await zipFile.arrayBuffer();
+  const view = new DataView(bytes);
+  const minimumEndRecord = 22;
+  const maximumComment = 65535;
+  const searchStart = Math.max(0, bytes.byteLength - minimumEndRecord - maximumComment);
+  let endRecord = -1;
+
+  for (let offset = bytes.byteLength - minimumEndRecord; offset >= searchStart; offset -= 1) {
+    if (view.getUint32(offset, true) === 0x06054b50) {
+      const commentLength = view.getUint16(offset + 20, true);
+      if (offset + minimumEndRecord + commentLength === bytes.byteLength) {
+        endRecord = offset;
+        break;
+      }
+    }
+  }
+
+  if (endRecord < 0) {
+    throw new Error("Este ZIP parece estar danificado ou usa um formato não compatível.");
+  }
+
+  const entryCount = view.getUint16(endRecord + 10, true);
+  const directorySize = view.getUint32(endRecord + 12, true);
+  const directoryOffset = view.getUint32(endRecord + 16, true);
+  if (entryCount === 0xffff || directorySize === 0xffffffff || directoryOffset === 0xffffffff) {
+    throw new Error("Arquivos ZIP64 ainda não são compatíveis.");
+  }
+  if (directoryOffset + directorySize > bytes.byteLength) {
+    throw new Error("O índice interno do ZIP está inválido.");
+  }
+
+  const decoder = new TextDecoder();
+  let cursor = directoryOffset;
+  const romEntries = [];
+
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + 46 > bytes.byteLength || view.getUint32(cursor, true) !== 0x02014b50) {
+      throw new Error("Não foi possível ler a lista de arquivos deste ZIP.");
+    }
+
+    const flags = view.getUint16(cursor + 8, true);
+    const method = view.getUint16(cursor + 10, true);
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const uncompressedSize = view.getUint32(cursor + 24, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const localHeaderOffset = view.getUint32(cursor + 42, true);
+    const nameStart = cursor + 46;
+    const nameEnd = nameStart + nameLength;
+    if (nameEnd > bytes.byteLength) throw new Error("Nome de arquivo inválido dentro do ZIP.");
+
+    const nameBytes = new Uint8Array(bytes, nameStart, nameLength);
+    const name = decoder.decode(nameBytes);
+    if (/\.gba$/i.test(name) && !name.endsWith("/")) {
+      romEntries.push({ name, flags, method, compressedSize, uncompressedSize, localHeaderOffset });
+    }
+    cursor = nameEnd + extraLength + commentLength;
+  }
+
+  if (romEntries.length === 0) {
+    throw new Error("Não encontrei nenhum arquivo .gba dentro desse ZIP.");
+  }
+  if (romEntries.length > 1) {
+    throw new Error("Este ZIP contém mais de um jogo .gba. Por enquanto, deixe apenas um jogo no arquivo ZIP.");
+  }
+
+  const entry = romEntries[0];
+  if (entry.flags & 1) throw new Error("Este ZIP está protegido por senha. Use um ZIP sem senha.");
+  if (entry.uncompressedSize > 512 * 1024 * 1024) {
+    throw new Error("O jogo dentro do ZIP é grande demais para extrair com segurança.");
+  }
+  if (entry.localHeaderOffset + 30 > bytes.byteLength ||
+      view.getUint32(entry.localHeaderOffset, true) !== 0x04034b50) {
+    throw new Error("O cabeçalho do jogo dentro do ZIP está inválido.");
+  }
+
+  const localNameLength = view.getUint16(entry.localHeaderOffset + 26, true);
+  const localExtraLength = view.getUint16(entry.localHeaderOffset + 28, true);
+  const dataStart = entry.localHeaderOffset + 30 + localNameLength + localExtraLength;
+  const dataEnd = dataStart + entry.compressedSize;
+  if (dataEnd > bytes.byteLength) throw new Error("Os dados do jogo estão incompletos.");
+
+  const compressed = bytes.slice(dataStart, dataEnd);
+  let romBytes;
+  if (entry.method === 0) {
+    romBytes = compressed;
+  } else if (entry.method === 8) {
+    if (typeof DecompressionStream !== "function") {
+      throw new Error("Este navegador não consegue extrair ZIPs. Atualize o Chrome para uma versão recente.");
+    }
+    try {
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      romBytes = await new Response(stream).arrayBuffer();
+    } catch {
+      throw new Error("Não foi possível descompactar o jogo. Verifique se o ZIP está íntegro.");
+    }
+  } else {
+    throw new Error("Este ZIP usa um tipo de compressão ainda não compatível.");
+  }
+
+  if (romBytes.byteLength !== entry.uncompressedSize) {
+    throw new Error("O tamanho do jogo extraído não corresponde ao esperado. O ZIP pode estar danificado.");
+  }
+
+  const romName = entry.name.split("/").pop();
+  return new File([romBytes], romName, { type: "application/octet-stream", lastModified: zipFile.lastModified });
+}
+
 async function addToLibrary(file) {
   await libraryReady;
   const existingEntry = libraryFiles.find((entry) =>
@@ -445,18 +556,25 @@ async function openRom(file) {
   }
 }
 
-romInput.addEventListener("change", () => {
-  const file = romInput.files && romInput.files[0];
-  if (!file) return;
-
-  if (!file.name.toLowerCase().endsWith(".gba")) {
-    fileStatus.textContent = "Escolha um arquivo com extensão .gba";
-    romInput.value = "";
-    return;
-  }
-
-  addToLibrary(file);
+romInput.addEventListener("change", async () => {
+  const selectedFile = romInput.files && romInput.files[0];
+  if (!selectedFile) return;
   romInput.value = "";
+
+  try {
+    let gameFile = selectedFile;
+    if (selectedFile.name.toLowerCase().endsWith(".zip")) {
+      fileStatus.textContent = "Extraindo jogo do arquivo ZIP...";
+      gameFile = await extractGbaFromZip(selectedFile);
+    } else if (!selectedFile.name.toLowerCase().endsWith(".gba")) {
+      throw new Error("Escolha um arquivo .gba ou um .zip com um único jogo dentro.");
+    }
+
+    await addToLibrary(gameFile);
+  } catch (error) {
+    fileStatus.textContent = error.message || "Não foi possível abrir esse arquivo.";
+    screenStatus.textContent = "ARQUIVO NÃO COMPATÍVEL";
+  }
 });
 
 renderLibrary();
