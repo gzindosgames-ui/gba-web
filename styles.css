@@ -744,3 +744,13 @@ h1 span { color: #d7f36a; }
     font-size: 9px;
   }
 }
+
+
+.library-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.library-save-actions .small-action {
+  min-height: 30px;
+}
