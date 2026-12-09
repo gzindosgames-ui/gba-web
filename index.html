@@ -27,7 +27,7 @@
         <div class="hero">
           <p class="eyebrow">SEU PORTÁTIL, NO NAVEGADOR</p>
           <h1 id="page-title">Pronto para <span>jogar?</span></h1>
-          <p class="intro">Abra um jogo da sua biblioteca ou carregue um arquivo .gba do seu dispositivo.</p>
+          <p class="intro">Abra um jogo da sua biblioteca ou carregue um arquivo .gba ou .zip do seu dispositivo.</p>
         </div>
 
         <section class="player" aria-label="Área do emulador">
@@ -77,7 +77,7 @@
         <ul class="library-list" id="library-list" aria-label="Jogos adicionados">
           <li class="library-empty">Sua biblioteca está vazia. Adicione um arquivo .gba para começar.</li>
         </ul>
-        <p class="notice">O GBA Web fornece o emulador, não os jogos. Os arquivos e as capas são processados localmente e não são enviados a um servidor. A biblioteca fica salva neste dispositivo, mesmo depois de fechar o aplicativo. Os arquivos não são enviados para servidores.</p>
+        <p class="notice">O GBA Web fornece o emulador, não os jogos. Os arquivos e as capas são processados localmente e não são enviados a um servidor. A biblioteca fica salva neste dispositivo, mesmo depois de fechar o aplicativo. Os arquivos ZIP são extraídos localmente. Os jogos não são enviados para servidores.</p>
       </section>
 
       <section class="app-view" id="view-settings" aria-labelledby="settings-title" hidden>
@@ -134,7 +134,7 @@
         </div>
       </section>
 
-      <input id="rom-file" type="file" accept=".gba,application/octet-stream" hidden>
+      <input id="rom-file" type="file" accept=".gba,.zip,application/octet-stream,application/zip" hidden>
 
       <nav class="bottom-nav" aria-label="Navegação principal">
         <button class="nav-button active" type="button" data-view="play" aria-current="page">
