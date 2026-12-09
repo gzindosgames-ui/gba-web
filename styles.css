@@ -754,3 +754,44 @@ h1 span { color: #d7f36a; }
 .library-save-actions .small-action {
   min-height: 30px;
 }
+
+
+/* Save states: quatro slots nativos do SkyEmu */
+.library-state-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.state-slot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8f99ac;
+  font-size: 9px;
+  font-weight: 700;
+}
+.state-slot-select {
+  min-width: 42px;
+  min-height: 30px;
+  padding: 0 7px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 7px;
+  background: #202633;
+  color: #f4f5f7;
+  font: inherit;
+  font-size: 10px;
+}
+.library-state-actions .state-action {
+  border-color: rgba(215,243,106,.35);
+  background: rgba(215,243,106,.09);
+  color: #d7f36a;
+}
+.library-state-actions .small-action {
+  min-height: 30px;
+}
+@media (max-width: 520px) {
+  .library-state-actions { gap: 4px; }
+  .state-slot-select { min-height: 28px; }
+}
